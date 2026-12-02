@@ -106,20 +106,9 @@ def test_region_limits():
         bisulfite.design('A' * (bisulfite.LIMITS['region'] + 1))
 
 
-def test_the_endpoint_designs_in_a_region_or_the_whole_sequence(user_client):
-    seq = 'GGGGCCCCGG' * 10 + _plant_like() + 'GGGGCCCCGG' * 10
-    doc = {'name': 'promoter', 'sequence': seq, 'circular': False}
-    r = user_client.post('/api/tools/bisulfite-primers', json={
-        'document': doc, 'start': 100, 'end': 1600, 'options': {'strand': 'top', 'max_self_tm': ''}})
-    assert r.status_code == 200, r.get_json()
-    body = r.get_json()
-    assert body['pairs'] and set(body['passed']) == {'top'} and body['options']['max_self_tm'] == 41
-    assert all(100 <= p['start'] and p['end'] <= 1600 for p in body['primers'])
-    assert seq[body['primers'][0]['start']:body['primers'][0]['end']] == body['primers'][0]['site']
-    whole = user_client.post('/api/tools/bisulfite-primers', json={'document': doc})
-    assert whole.status_code == 200 and whole.get_json()['length'] == len(seq)
-    bad = user_client.post('/api/tools/bisulfite-primers', json={'document': doc, 'start': 1600, 'end': 100})
-    assert bad.status_code == 400 and 'region' in bad.get_json()['error']
+# The endpoint test that used to sit here stayed with the Sequence Editor
+# (tests/test_bisulfite.py there): it exercises /api/tools/bisulfite-primers, which is the
+# editor's HTTP interface, not this library. dnakit has no web framework in it, by design.
 
 
 def test_every_candidate_is_accounted_for_so_a_failure_can_be_explained(monkeypatch):

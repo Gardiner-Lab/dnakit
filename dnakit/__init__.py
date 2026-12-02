@@ -9,4 +9,4 @@ Functionality is modelled on ApE, A Plasmid Editor, by M. Wayne Davis
 re-implementation, not ApE code.
 """
 
-__version__ = '0.1.0'
+__version__ = '1.0.0'

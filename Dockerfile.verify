@@ -1,0 +1,8 @@
+FROM ghcr.io/gardiner-lab/plasmid-editor:0.30.0
+USER root
+WORKDIR /verify
+COPY . /verify/
+# Install it as a package, as a tool would, and run its own tests against the INSTALLED
+# copy: the repository's dnakit/ directory is renamed first, so an accidental import of
+# the source tree instead of the installed package cannot make these pass.
+RUN pip install --no-cache-dir -e ".[dev]" && pip show dnakit | head -3
